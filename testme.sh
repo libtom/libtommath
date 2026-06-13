@@ -16,8 +16,10 @@ else
 fi
 
 ret=0
+
 # Test mp_fprintf, too, even if not included explicitly
-TEST_CFLAGS=""
+TEST_CFLAGS=" -DMP_WITH_MP_FPRINTF "
+
 
 _help()
 {
