@@ -122,6 +122,14 @@ bool s_mp_parse_printf_token(const char *format, printf_token *token)
       token->length = LEN_Z;
       p++;
       break;
+   case 'M':
+      token->length = LEN_M;
+      p++;
+      break;
+   case 'W':
+      token->length = LEN_W;
+      p++;
+      break;
    }
 
 

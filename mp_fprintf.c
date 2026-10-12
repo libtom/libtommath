@@ -9,7 +9,9 @@
 
 
 /* At most 2*int (might be 64 bit) -> 2*20 plus
-   some change, so 128 should more than enough */
+   some change, so 128 should more than enough.
+   TODO: With mp_word it needs more if it has 128 bits
+ */
 #define MP_FPRINTF_BUF_LEN 128
 int mp_fprintf(FILE *stream, const char *s, ...)
 {

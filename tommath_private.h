@@ -261,8 +261,10 @@ MP_PRIVATE mp_err s_mp_fp_log_d(const mp_int *a, mp_word *c) MP_WUR;
    by gmp for mpq), 'F' (uppercase 'f') is available (used by gmp for
    floating point). 'M' (uppercase 'm') is used by gmp to print a limb, 'N'
    (uppercase 'n') for the limbarray
-
-   TODO: limb might be interesting, add?
+   Let's take M (uppercase 'm') for the limb, which is mp_digit, and W
+   (uppercase 'w') for mp_word. Both are implemented as signed and unsigned
+   although mp_digit and mp_word are unsigned (e.g., %Mu for mp_digit
+   and %Wd for a signed integer the size of mp_word).
 */
 typedef enum {
    LEN_NONE,
@@ -276,7 +278,9 @@ typedef enum {
    /* Check if the diy-dtoa algorithm supports long double
       easily (ld-mantissa has 64 bits, so it is possible)  */
    LEN_L,   /* long double */
-   LEN_Z    /* arbitrary precision */
+   LEN_Z,   /* arbitrary precision: big integer */
+   LEN_M,   /* arbitrary precision: limb (mp_digit) */ 
+   LEN_W    /* arbitrary precision: mp_word (2 * sizeof(mp_digit)) */
 } length_modifier;
 
 /* width/precision either not given or dynamic via '*' and argument */
