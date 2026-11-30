@@ -76,7 +76,7 @@ mp_err s_mp_invmod_odd(const mp_int *a, const mp_int *b, mp_int *c)
 
          if ((err = mp_sub(&B, &D, &B)) != MP_OKAY)                  goto LBL_ERR;
       } else {
-         /* v - v - u, D = D - B */
+         /* v = v - u, D = D - B */
          if ((err = mp_sub(&v, &u, &v)) != MP_OKAY)                  goto LBL_ERR;
 
          if ((err = mp_sub(&D, &B, &D)) != MP_OKAY)                  goto LBL_ERR;
