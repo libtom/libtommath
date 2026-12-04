@@ -2663,6 +2663,16 @@ These work like the full \texttt{mp\_int} capable variants except the second par
 \texttt{mp\_digit}.  These functions come fairly handy if you have to work with relatively small numbers
 since you will not have to allocate an entire \texttt{mp\_int} to store a number like $1$ or $2$.
 
+\index{mp\_div\_exact\_d}
+The division algorithm has a variant:
+\begin{alltt}
+mp_err mp_div_exact_d(const mp_int *a, mp_digit b, mp_int *c);
+\end{alltt}
+
+Works like \texttt{mp\_div\_d} but the division is expected to be exact, with no remainder. It returns
+\texttt{MP\_VAL} if the remainder is not zero. A remainder does not get computed which makes it
+faster than its counterpart \texttt{mp\_div\_d}.
+
 The functions \texttt{mp\_incr} and \texttt{mp\_decr} mimic the postfix operators \texttt{++} and
 \texttt{--} respectively, to increment the input by one. They call the full single--digit functions
 if the addition would carry. Both functions need to be included in a minimized library because they
