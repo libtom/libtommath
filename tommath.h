@@ -385,6 +385,9 @@ mp_err mp_mul_d(const mp_int *a, mp_digit b, mp_int *c) MP_WUR;
 /* a/b => cb + d == a */
 mp_err mp_div_d(const mp_int *a, mp_digit b, mp_int *c, mp_digit *d) MP_WUR;
 
+/* a/d => cb + 0 == a (exact division by a word) */
+mp_err mp_div_exact_d(const mp_int *a, mp_digit d, mp_int *q) MP_WUR;
+
 /* c = a mod b, 0 <= c < b  */
 #define mp_mod_d(a, b, c) mp_div_d((a), (b), NULL, (c))
 

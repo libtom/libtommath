@@ -397,6 +397,10 @@
 			>
 		</File>
 		<File
+			RelativePath="mp_div_exact_d.c"
+			>
+		</File>
+		<File
 			RelativePath="mp_dr_is_modulus.c"
 			>
 		</File>
@@ -813,6 +817,10 @@
 			>
 		</File>
 		<File
+			RelativePath="s_mp_ctz_d.c"
+			>
+		</File>
+		<File
 			RelativePath="s_mp_div_3.c"
 			>
 		</File>
@@ -850,6 +858,10 @@
 		</File>
 		<File
 			RelativePath="s_mp_invmod.c"
+			>
+		</File>
+		<File
+			RelativePath="s_mp_invmod_d.c"
 			>
 		</File>
 		<File
