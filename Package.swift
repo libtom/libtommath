@@ -24,7 +24,14 @@ let package = Package(
         .target(
             name: "libtommath",
             path: ".",
-            exclude: ["demo", "doc", "etc", "logs", "mtest"],
+            exclude: [
+				"demo", "doc", "etc", "logs", "mtest", "modulemap", // directories
+				"README.md", "CMakeLists.txt", "LICENSE", "appveyor.yml",
+				"astylerc", "bn.pdf", "changes.txt", "helper.pl", "libtommath.pc.in",
+				"libtommath_VS2008.sln", "libtommath_VS2008.vcproj", "makefile",
+				"makefile.mingw", "makefile.msvc", "makefile.shared", "makefile.unix",
+				"makefile_include.mk", "testme.sh", "sources.cmake"
+			],
             sources: ["."],
             publicHeadersPath: "modulemap",
             cSettings: [
