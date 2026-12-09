@@ -119,6 +119,9 @@ test_*.txt
 *.asc
 *.tar.xz
 *.zip
+*.pdf
+.DS_Store
+*.xcuserstate
 
 doc/pics/*.ps
 doc/*.bak*
