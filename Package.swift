@@ -35,7 +35,7 @@ let package = Package(
             sources: ["."],
             publicHeadersPath: "modulemap",
             cSettings: [
-//                .unsafeFlags(["-flto=thin"])  // for Dead Code Elimination
+                .unsafeFlags(["-flto=thin"])  // for Dead Code Elimination
             ]),
         .testTarget(name: "TommathTests",
                     dependencies: ["libtommath"],
