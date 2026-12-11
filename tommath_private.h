@@ -173,7 +173,7 @@ MP_STATIC_ASSERT(min_prec_geq_uint64size,
  * - Must be small enough such that mp_radix_size for base 2 does not overflow.
  *   mp_radix_size needs two additional bytes for zero termination and sign.
  */
-#define MP_MAX_DIGIT_COUNT ((INT_MAX - 2) / MP_DIGIT_BIT)
+#define MP_MAX_DIGIT_COUNT ((INT_MAX - 4) / MP_DIGIT_BIT)
 
 #if defined(__STDC_IEC_559__) || defined(__GCC_IEC_559) \
    || defined(__x86_64__) || defined(_M_X64) || defined(_M_AMD64) \
