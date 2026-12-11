@@ -14,7 +14,7 @@ mp_err mp_fwrite(const mp_int *a, int radix, FILE *stream)
       return err;
    }
 
-   buf = (char *) MP_MALLOC(size);
+   buf = MP_MALLOC(size);
    if (buf == NULL) {
       return MP_MEM;
    }

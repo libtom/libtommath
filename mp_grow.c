@@ -24,9 +24,9 @@ mp_err mp_grow(mp_int *a, int size)
        * in case the operation failed we don't want
        * to overwrite the dp member of a.
        */
-      dp = (mp_digit *) MP_REALLOC(a->dp,
-                                   (size_t)a->alloc * sizeof(mp_digit),
-                                   (size_t)size * sizeof(mp_digit));
+      dp = MP_REALLOC(a->dp,
+                      (size_t)a->alloc * sizeof(mp_digit),
+                      (size_t)size * sizeof(mp_digit));
       if (dp == NULL) {
          /* reallocation failed but "a" is still valid [can be freed] */
          return MP_MEM;
