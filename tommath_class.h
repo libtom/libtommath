@@ -947,9 +947,6 @@
 #endif
 
 #if defined(MP_TO_UBIN_C)
-#   define MP_CLEAR_C
-#   define MP_DIV_2D_C
-#   define MP_INIT_COPY_C
 #   define MP_UBIN_SIZE_C
 #endif
 

@@ -2361,11 +2361,28 @@ LBL_ERR:
 
 static int test_mp_read_write_ubin(void)
 {
+   static const uint8_t expected[] = { 0x81, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef };
+   uint8_t output[sizeof(expected)];
    mp_int a, b, c;
    size_t size, len;
    uint8_t *buf = NULL;
 
    DOR(mp_init_multi(&a, &b, &c, NULL));
+
+   DO(mp_to_ubin(&a, output, 0u, &len));
+   if (len != 0u) {
+      goto LBL_ERR;
+   }
+
+   /* Exercise bytes spanning digit boundaries and a partially used top digit. */
+   DO(mp_read_radix(&a, "-8123456789ABCDEF", 16));
+   if (mp_to_ubin(&a, output, sizeof(output) - 1u, NULL) != MP_BUF) {
+      goto LBL_ERR;
+   }
+   DO(mp_to_ubin(&a, output, sizeof(output), &len));
+   if ((len != sizeof(expected)) || (memcmp(output, expected, len) != 0)) {
+      goto LBL_ERR;
+   }
 
    DO(mp_rand(&a, 15));
    DO(mp_neg(&a, &b));
