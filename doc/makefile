@@ -38,6 +38,15 @@ manual:	mandvi
 	mv bn.bak bn.tex
 	rm -f bn.aux bn.dvi bn.log bn.idx bn.lof bn.out bn.toc
 
+proof: div_exact_proof.tex
+	rm -f 83aea75e0c59d1de027747003151d53dcb2a51c9.bib
+	pdflatex div_exact_proof.tex >/dev/null
+	biber div_exact_proof >/dev/null
+	pdflatex div_exact_proof.tex >/dev/null
+	pdflatex div_exact_proof.tex >/dev/null
+	rm -f div_exact_proof.aux div_exact_proof.dvi div_exact_proof.log div_exact_proof.idx div_exact_proof.lof div_exact_proof.out div_exact_proof.toc
+	rm -f div_exact_proof.blg div_exact_proof.bbl div_exact_proof.thm div_exact_proof.run.xml div_exact_proof.bcf
+
 # The file latexindent.pl is in several LaTeX distributions, if not:
 # https://ctan.org/pkg/latexindent
 # Its configuration is well documented
