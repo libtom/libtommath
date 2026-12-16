@@ -12,12 +12,11 @@
 /* TODO: C_ount T_railing Z_eros, but LTM has mp_cnt_lsb, change? */
 int s_mp_ctz_d(mp_digit v)
 {
-#if !( (defined __GNUC__)  || (defined __clang__)|| (defined __INTEL_COMPILER) || (defined MP_DIV_EXACT_USE_FALLBACK) )
+
 #if (defined _MSC_VER)
    unsigned long count_ms = 0;
 #else
    int count = 0;
-#endif
 #endif
    if (v == 0u) {
       return (sizeof(mp_digit) * CHAR_BIT);
@@ -37,16 +36,20 @@ int s_mp_ctz_d(mp_digit v)
       C23 has stdc_trailing_zeros() in stdbit.h
    */
 #if (\
-      (defined(__GNUC__) && ((__GNUC__ >= 3) || ((__GNUC__ == 3) && (__GNUC_MINOR__ >= 4))))\
+      ( (defined(__GNUC__) && ((__GNUC__ >= 3) || ((__GNUC__ == 3) && (__GNUC_MINOR__ >= 4))))\
       || (defined __clang__)\
-      || (defined __INTEL_COMPILER)\
+      || (defined __INTEL_COMPILER) )\
+      && (!(defined MP_DIV_EXACT_USE_FALLBACK))\
     )
 #ifdef MP_16BIT
-   return __builtin_ctz(v);
+   count = __builtin_ctz(v);
+   return count;
 #elif (defined MP_64BIT)
-   return __builtin_ctzll(v);
+   count = __builtin_ctzll(v);
+   return count;
 #else
-   return __builtin_ctzl(v);
+   count = __builtin_ctzl(v);
+   return count;
 #endif
 
 #elif (defined _MSC_VER)
