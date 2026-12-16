@@ -145,7 +145,7 @@ HEADERS=tommath_private.h tommath_class.h tommath_superclass.h tommath_cutoffs.h
 DESTDIR  ?=
 PREFIX   ?= /usr/local
 LIBPATH  ?= $(PREFIX)/lib
-INCPATH  ?= $(PREFIX)/include
+INCPATH  ?= $(PREFIX)/include/tommath
 DATAPATH ?= $(PREFIX)/share/doc/libtommath/pdf
 MANPATH ?= $(PREFIX)/share/man
 
