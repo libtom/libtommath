@@ -13,7 +13,11 @@
 int s_mp_ctz_d(mp_digit v)
 {
 #if !( (defined __GNUC__)  || (defined __clang__)|| (defined __INTEL_COMPILER) || (defined MP_DIV_EXACT_USE_FALLBACK) )
+#if (defined _MSC_VER)
+   unsigned long count_ms = 0;
+#else
    int count = 0;
+#endif
 #endif
    if (v == 0u) {
       return (sizeof(mp_digit) * CHAR_BIT);
@@ -52,11 +56,11 @@ int s_mp_ctz_d(mp_digit v)
       returns zero.
       Zero has already been caught above, so no need for that check.
     */
-   (void) _BitScanForward64(&count, v);
-   return count;
+   (void) _BitScanForward64(&count_ms, (unsigned __int64)v);
+   return (int)count_ms;
 #else
-   (void) _BitScanForward(&count, v);
-   return count;
+   (void) _BitScanForward(&count_ms, (unsigned long)v);
+   return (int)count_ms;
 #endif
 
 #else
