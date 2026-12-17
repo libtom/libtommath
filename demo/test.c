@@ -660,6 +660,92 @@ LBL_ERR:
 
 }
 
+static int test_mp_mod_aliasing(void)
+{
+   int i;
+
+   mp_int a, b, m, r, t;
+   DOR(mp_init_multi(&a, &b, &m, &r, &t, NULL));
+
+   /* the result may be written to the modulus */
+   mp_set_i32(&a, -1);
+   mp_set_i32(&m, 3);
+   DO(mp_mod(&a, &m, &m));
+   EXPECT(mp_cmp_d(&m, 2u) == MP_EQ);
+
+   mp_set_i32(&a, 1);
+   mp_set_i32(&m, -2);
+   DO(mp_mod(&a, &m, &m));
+   EXPECT(mp_get_i32(&m) == -1);
+
+   mp_set_i32(&a, 1);
+   mp_set_i32(&b, 1);
+   mp_set_i32(&m, 3);
+   DO(mp_addmod(&a, &b, &m, &m));
+   EXPECT(mp_cmp_d(&m, 2u) == MP_EQ);
+
+   mp_set_i32(&b, 2);
+   mp_set_i32(&m, 3);
+   DO(mp_submod(&a, &b, &m, &m));
+   EXPECT(mp_cmp_d(&m, 2u) == MP_EQ);
+
+   mp_set_i32(&a, 2);
+   mp_set_i32(&m, 3);
+   DO(mp_mulmod(&a, &a, &m, &m));
+   EXPECT(mp_cmp_d(&m, 1u) == MP_EQ);
+
+   mp_set_i32(&a, 3);
+   mp_set_i32(&m, 5);
+   DO(mp_sqrmod(&a, &m, &m));
+   EXPECT(mp_cmp_d(&m, 4u) == MP_EQ);
+
+   for (i = 0; i < 1000; ++i) {
+      DO(mp_rand(&a, (rand_int() & 15) + 1));
+      DO(mp_rand(&b, (rand_int() & 15) + 1));
+      DO(mp_rand(&m, (rand_int() & 7) + 1));
+      if ((rand_int() & 1) != 0) {
+         DO(mp_neg(&a, &a));
+      }
+      if ((rand_int() & 1) != 0) {
+         DO(mp_neg(&b, &b));
+      }
+      if ((rand_int() & 1) != 0) {
+         DO(mp_neg(&m, &m));
+      }
+
+      DO(mp_mod(&a, &m, &r));
+      DO(mp_copy(&m, &t));
+      DO(mp_mod(&a, &t, &t));
+      EXPECT(mp_cmp(&r, &t) == MP_EQ);
+
+      DO(mp_sqrmod(&a, &m, &r));
+      DO(mp_copy(&m, &t));
+      DO(mp_sqrmod(&a, &t, &t));
+      EXPECT(mp_cmp(&r, &t) == MP_EQ);
+
+      DO(mp_addmod(&a, &b, &m, &r));
+      DO(mp_copy(&m, &t));
+      DO(mp_addmod(&a, &b, &t, &t));
+      EXPECT(mp_cmp(&r, &t) == MP_EQ);
+
+      DO(mp_submod(&a, &b, &m, &r));
+      DO(mp_copy(&m, &t));
+      DO(mp_submod(&a, &b, &t, &t));
+      EXPECT(mp_cmp(&r, &t) == MP_EQ);
+
+      DO(mp_mulmod(&a, &b, &m, &r));
+      DO(mp_copy(&m, &t));
+      DO(mp_mulmod(&a, &b, &t, &t));
+      EXPECT(mp_cmp(&r, &t) == MP_EQ);
+   }
+
+   mp_clear_multi(&a, &b, &m, &r, &t, NULL);
+   return EXIT_SUCCESS;
+LBL_ERR:
+   mp_clear_multi(&a, &b, &m, &r, &t, NULL);
+   return EXIT_FAILURE;
+}
+
 #if defined(MP_HAS_SET_DOUBLE)
 
 #ifdef _MSC_VER
@@ -2617,6 +2703,7 @@ static int unit_tests(int argc, char **argv)
       T1(mp_invmod, MP_INVMOD),
       T1(mp_is_square, MP_IS_SQUARE),
       T1(mp_kronecker, MP_KRONECKER),
+      T1(mp_mod_aliasing, MP_MOD),
       T1(mp_montgomery_reduce, MP_MONTGOMERY_REDUCE),
       T1(mp_root_n, MP_ROOT_N),
       T1(mp_or, MP_OR),
