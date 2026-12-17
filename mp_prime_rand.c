@@ -39,7 +39,7 @@ mp_err mp_prime_rand(mp_int *a, int t, int size, int flags)
    bsize = (size>>3) + ((size&7)?1:0);
 
    /* we need a buffer of bsize bytes */
-   tmp = (uint8_t *) MP_MALLOC((size_t)bsize);
+   tmp = MP_MALLOC((size_t)bsize);
    if (tmp == NULL) {
       return MP_MEM;
    }

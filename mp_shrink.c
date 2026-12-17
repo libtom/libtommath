@@ -8,9 +8,9 @@ mp_err mp_shrink(mp_int *a)
 {
    int alloc = MP_MAX(MP_MIN_DIGIT_COUNT, a->used);
    if (a->alloc != alloc) {
-      mp_digit *dp = (mp_digit *) MP_REALLOC(a->dp,
-                                             (size_t)a->alloc * sizeof(mp_digit),
-                                             (size_t)alloc * sizeof(mp_digit));
+      mp_digit *dp = MP_REALLOC(a->dp,
+                                (size_t)a->alloc * sizeof(mp_digit),
+                                (size_t)alloc * sizeof(mp_digit));
       if (dp == NULL) {
          return MP_MEM;
       }
