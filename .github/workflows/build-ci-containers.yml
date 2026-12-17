@@ -10,12 +10,99 @@ on:
       - develop
       - 'ci/**'
     paths:
+      - '.github/Dockerfile.ci'
+      - '.github/Dockerfile.ci.22.04'
       - '.github/workflows/build-ci-containers.yml'
 
 env:
   REGISTRY: ghcr.io
 
 jobs:
+  build-ci-images:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - tag: ubuntu-22.04
+            arch_suffix: amd64
+            base: ubuntu:22.04
+            dockerfile: Dockerfile.ci.22.04
+            platforms: linux/amd64
+          - tag: ubuntu-22.04
+            arch_suffix: arm64
+            base: ubuntu:22.04
+            dockerfile: Dockerfile.ci
+            platforms: linux/arm64
+          - tag: ubuntu-24.04
+            arch_suffix: multi
+            base: ubuntu:24.04
+            dockerfile: Dockerfile.ci
+            platforms: linux/amd64,linux/arm64
+          - tag: ubuntu-26.04
+            arch_suffix: multi
+            base: ubuntu:26.04
+            dockerfile: Dockerfile.ci
+            platforms: linux/amd64,linux/arm64
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push ${{ matrix.tag }} (${{ matrix.arch_suffix }}) CI image
+        uses: docker/build-push-action@v6
+        with:
+          context: .github
+          file: .github/${{ matrix.dockerfile }}
+          platforms: ${{ matrix.platforms }}
+          push: true
+          build-args: |
+            BASE_IMAGE=${{ matrix.base }}
+          tags: |
+            ${{ matrix.arch_suffix == 'multi' && format('{0}/{1}/ci:{2}', env.REGISTRY, github.repository, matrix.tag) || format('{0}/{1}/ci:{2}-{3}', env.REGISTRY, github.repository, matrix.tag, matrix.arch_suffix) }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  merge-22-04-manifest:
+    needs: build-ci-images
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create multi-arch manifest for ubuntu-22.04
+        run: |
+          docker buildx imagetools create \
+            -t ${{ env.REGISTRY }}/${{ github.repository }}/ci:ubuntu-22.04 \
+            ${{ env.REGISTRY }}/${{ github.repository }}/ci:ubuntu-22.04-amd64 \
+            ${{ env.REGISTRY }}/${{ github.repository }}/ci:ubuntu-22.04-arm64
+
   mirror-docs-image:
     runs-on: ubuntu-24.04
     permissions:
