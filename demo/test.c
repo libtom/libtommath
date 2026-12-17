@@ -2296,6 +2296,44 @@ LBL_ERR:
    return EXIT_FAILURE;
 }
 
+static int test_mp_div_exact_d(void)
+{
+   mp_int a, b, c_q, c_r, d_q;
+   int size = 10;
+   unsigned int divisor = 0;
+   mp_digit d_r = 0u;
+
+   DOR(mp_init_multi(&a, &b, &c_q, &c_r, &d_q, NULL));
+
+   /* A small roundtrip */
+   DO(mp_rand(&a, 2 * size));
+   divisor = rand_uint() & MP_MASK;
+   DO(mp_mul_d(&a, (mp_digit)divisor, &a));
+   DO(mp_div_exact_d(&a, (mp_digit)divisor, &c_q));
+   DO(mp_mul_d(&c_q, (mp_digit)divisor, &c_q));
+   EXPECT(mp_cmp(&c_q, &a) == MP_EQ);
+
+   EXPECT(mp_div_exact_d(&a, (mp_digit)(divisor - 1), &c_q) == MP_VAL);
+   EXPECT(mp_div_exact_d(&a, (mp_digit)(divisor + 1), &c_q) == MP_VAL);
+
+   /* A couple more of bigger sizes */
+   for (size = 5; size < MP_MUL_KARATSUBA_CUTOFF; size += 10) {
+      DO(mp_rand(&a, size));
+      divisor = rand_uint() & MP_MASK;
+      DO(mp_mul_d(&a, (mp_digit)divisor, &a));
+      DO(mp_div_exact_d(&a, (mp_digit)divisor, &c_q));
+      DO(mp_div_d(&a, (mp_digit)divisor, &d_q, &d_r));
+      EXPECT(mp_cmp(&c_q, &d_q) == MP_EQ);
+      EXPECT(d_r == 0u);
+   }
+
+   mp_clear_multi(&a, &b, &c_q, &c_r, &d_q, NULL);
+   return EXIT_SUCCESS;
+LBL_ERR:
+   mp_clear_multi(&a, &b, &c_q, &c_r, &d_q, NULL);
+   return EXIT_FAILURE;
+}
+
 
 static int test_s_mp_radix_size_overestimate(void)
 {
@@ -2640,6 +2678,7 @@ static int unit_tests(int argc, char **argv)
       T1(mp_xor, MP_XOR),
       T3(s_mp_div_recursive, ONLY_PUBLIC_API, S_MP_DIV_RECURSIVE, S_MP_DIV_SCHOOL),
       T3(s_mp_div_small, ONLY_PUBLIC_API, S_MP_DIV_SMALL, S_MP_DIV_SCHOOL),
+      T3(mp_div_exact_d, MP_MUL_D, MP_DIV_D, MP_DIV_EXACT_D),
       T2(s_mp_sqr, ONLY_PUBLIC_API, S_MP_SQR),
       /* s_mp_mul_comba not (yet) testable because s_mp_mul branches to s_mp_mul_comba automatically */
       T2(s_mp_sqr_comba, ONLY_PUBLIC_API, S_MP_SQR_COMBA),

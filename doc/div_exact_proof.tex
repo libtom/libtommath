@@ -1,0 +1,831 @@
+% build with
+% rm 83aea75e0c59d1de027747003151d53dcb2a51c9.bib ; pdflatex div_exact_proof.tex && biber div_exact_proof.tex\
+%                                             && pdflatex div_exact_proof.tex && pdflatex div_exact_proof.tex
+% For those wondering: the name is just the output of `date | shasum` without the trailing ` -`
+\begin{filecontents}{83aea75e0c59d1de027747003151d53dcb2a51c9.bib}
+LTXIN-TK-bl
+@standard{iso9899:2024,
+  author       = {{International Organization for Standardization}},
+  title        = {{ISO/IEC 9899:2024}: Information technology --- Programming languages --- {C}},
+  year         = {2024},
+  month        = oct,
+  edition      = {Fifth},
+  pages        = {758},
+  address      = {Geneva, Switzerland},
+  url          = {https://www.iso.org/standard/82075.html}
+}
+LTXIN-TK-bl
+LTXIN-TK-bl
+@standard{iso9899:2018,
+  title        = {Programming languages --- {C}},
+  organization = {International Organization for Standardization},
+  location     = {Geneva, Switzerland},
+  number       = {ISO/IEC 9899:2018},
+  type         = {International Standard},
+  edition      = {Fourth},
+  year         = {2018},
+  pagetotal    = {683},
+  note         = {Withdrawn}
+}
+LTXIN-TK-bl
+LTXIN-TK-bl
+@standard{iso9899:2011,
+  title        = {Programming languages --- {C}},
+  organization = {International Organization for Standardization},
+  location     = {Geneva, Switzerland},
+  number       = {ISO/IEC 9899:2011},
+  type         = {International Standard},
+  edition      = {Third},
+  year         = {2011},
+  pagetotal    = {520},
+  note         = {Withdrawn}
+}
+LTXIN-TK-bl
+LTXIN-TK-bl
+@standard{iso9899:1999,
+  title        = {Programming languages --- {C}},
+  organization = {International Organization for Standardization},
+  location     = {Geneva, Switzerland},
+  number       = {ISO/IEC 9899:1999},
+  type         = {International Standard},
+  edition      = {Second},
+  year         = {1999},
+  pagetotal    = {538},
+  note         = {Withdrawn}
+}
+LTXIN-TK-bl
+@standard{iso9899:1990,
+  title        = {Programming languages --- {C}},
+  organization = {International Organization for Standardization},
+  location     = {Geneva, Switzerland},
+  number       = {ISO/IEC 9899:1990},
+  type         = {International Standard},
+  edition      = {1},
+  date         = {1990-12-20},
+  pagetotal    = {219},
+  note         = {Withdrawn}
+}
+@article{hensel1904neue,
+  title={Neue Grundlagen der Arithmetik.},
+  author={Hensel, Kurt},
+  year={1904},
+  publisher={Walter de Gruyter, Berlin/New York, Berlin, New York},
+  url={https://eudml.org/doc/149178}
+}
+LTXIN-TK-bl
+@book{hensel1908theorie,
+  title={Theorie der algebraischen Zahlen},
+  author={Hensel, Kurt},
+  volume={1},
+  year={1908},
+  publisher={Teubner},
+  url={https://archive.org/details/in.ernet.dli.2015.493154}
+}
+LTXIN-TK-bl
+@article{jebelean1993algorithm,
+  title={An algorithm for exact division},
+  author={Jebelean, Tudor},
+  journal={Journal of symbolic computation},
+  volume={15},
+  number={2},
+  pages={169--180},
+  year={1993},
+  publisher={Elsevier}
+}
+LTXIN-TK-bl
+@book{st2006bignum,
+  title={BigNum Math: implementing cryptographic multiple precision arithmetic},
+  author={St Denis, Tom},
+  year={2006},
+  publisher={Elsevier}
+}
+LTXIN-TK-bl
+\end{filecontents}
+
+\documentclass[a4paper,10pt]{article}
+
+% This bunch of macros grew to that size in a couple of years,
+% some parts are even decades old, so be aware of the risks of diving in!
+
+\usepackage{palatino}
+
+\usepackage {booktabs}
+\usepackage[figurename=Table]{caption}
+% Narrow the margins a bit to fit in the code
+\usepackage[margin=1.2in]{geometry}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{listings}
+\usepackage{algorithm}
+
+\usepackage[amsmath,amsthm,thmmarks]{ntheorem} 
+
+\usepackage{hyperref}
+\usepackage{siunitx}
+
+\usepackage[
+    backend=biber,
+    style=numeric,
+    autocite=inline,
+    natbib=true,
+    sortlocale=en_US,
+    url=true, 
+    doi=true,
+    eprint=true
+]{biblatex}
+\addbibresource{83aea75e0c59d1de027747003151d53dcb2a51c9.bib}
+
+
+% pseudocode
+\usepackage[end]{algpseudocode}
+\newcommand*\Let[2]{\State #1 $\gets$ #2}
+\algrenewcommand\alglinenumber[1]{{\sf\scriptsize#1}}
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\algrenewcommand\algorithmicensure{\textbf{Output:}}
+
+\makeatletter
+\let\OldStatex\Statex
+\renewcommand{\Statex}[1][3]{%
+  \setlength\@tempdima{\algorithmicindent}%
+  \OldStatex\hskip\dimexpr#1\@tempdima\relax}
+\makeatother
+
+\algnewcommand\algorithmicblackcomment[1]{\hfill\(\blacktriangleright\) #1}
+\algnewcommand{\CommentMulti}[1]{ \(\blacktriangleright\) #1}
+\makeatletter
+\algnewcommand{\CommentInlineMulti}[1]{\Statex[\theALG@nested] \(\triangleright\) #1}
+
+% "algorithmic" without "algorithm" lacks all of the horizontal lines
+% The top lines are in the  "captionof" redefinition below and the trailing
+% line is here
+\algrenewcommand\ALG@endalgorithmic{\Statex[-1]\hrulefill}
+
+\usepackage{xpatch}
+% too many fractions in the algorithms
+% TODO: do it individually per case
+\xpatchcmd{\algorithmic}{\itemsep\z@}{\itemsep=.25ex}{}{}
+\makeatother
+
+% For the nicely formatted quote at the beginning (left side, left aligned, w. ruler)
+\usepackage{epigraph}
+\renewcommand{\epigraphflush}{flushleft}
+\renewcommand{\sourceflush}{flushleft}
+% shamelessly stolen from http://tex.stackexchange.com/questions/53357/switch-cases-in-algorithmic
+% New definitions
+\algnewcommand\algorithmicswitch{\textbf{switch}}
+\algnewcommand\algorithmiccase{\textbf{case}}
+\algnewcommand\algorithmicdefault{\textbf{default}}
+
+\newcommand{\longsub}[1]{\text{\textit{\scriptsize{#1}}}}
+\newcommand{\RETURN}{\State \textbf{return} }
+\newcommand{\Break}{\State \textbf{break} }
+\newcommand{\Continue}{\State \textbf{break} }
+
+% New "environments"
+\algdef{SE}[SWITCH]{Switch}{EndSwitch}[1]{\algorithmicswitch\ #1\ \algorithmicdo}{\algorithmicend\ \algorithmicswitch}%
+\algdef{SE}[CASE]{Case}{EndCase}[1]{\algorithmiccase\ #1}{\algorithmicend\ \algorithmiccase}%
+\algdef{SE}[DEFAULT]{Default}{EndDefault}[1]{\algorithmicdefault\ #1}{\algorithmicend\ \algorithmicdefault}%
+\algtext*{EndSwitch}%
+\algtext*{EndCase}%
+
+\algdef{SE}[DOWHILE]{Do}{doWhile}{\algorithmicdo}[1]{\algorithmicwhile\ #1}
+
+\makeatletter
+\def\hrulefillthick{\leavevmode\leaders\hrule height .85pt\hfill\kern\z@}
+\makeatother
+% shamelessly stolen from http://tex.stackexchange.com/questions/33866/algorithm-tag-and-page-break
+
+%Still necessary?
+\MakeRobust{\Call}
+
+% http://tex.stackexchange.com/questions/77996/how-to-show-a-hint-when-lstlisting-is-breaking-page
+\usepackage[framemethod=tikz]{mdframed}
+% define the frame style for the listing:
+\mdfdefinestyle{note}
+  {
+    hidealllines = true,
+    skipabove    = .5\baselineskip,
+    skipbelow    = .5\baselineskip,
+    singleextra  = {},
+    firstextra   = {
+      \node[below right,overlay,align=center,font=\continuingfont]
+        at (O) {\continuingtext};
+    },
+    secondextra  = {
+      \node[above right,overlay,align=center,font=\continuingfont]
+        at (O |- P) {\continuedtext};
+    },
+    middleextra  = {
+      \node[below right,overlay,align=center,font=\continuingfont]
+        at (O) {\continuingtext};
+      \node[above right,overlay,align=center,font=\continuingfont]
+        at (O |- P) {\continuedtext};
+    }
+  }
+\newcommand*\continuingfont{\footnotesize\itshape}
+\newcommand*\continuingtext{\hspace{2em}Listing continues on next page}
+\newcommand*\continuedtext{\hspace{2em}Continuing from last page}
+% the trick with mdframed writes over the footnote-line,
+% this lowers the footnote
+\setlength{\skip\footins}{5ex}
+
+\ifpdf
+\pdfcompresslevel=9
+\pdfinfo{
+   /Title      (LibTomMath's Algorithms: Exact Division by a Machine Word)
+   /Author     (Christoph Zurnieden)
+   /Keywords   (arbitrary-precision algorithm libtommath libtom exact division)
+}
+\fi
+\providecommand{\min}{\textrm{min}}
+\providecommand{\abs}[1]{\left\lvert#1\right\rvert}
+\providecommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\providecommand{\ceil}[1]{\left\lceil#1\right\rceil}
+
+\DeclareMathOperator{\AND}{\wedge}
+\DeclareMathOperator{\OR}{\vee}
+\DeclareMathOperator{\sgn}{sgn}
+
+% don't forget to add an empty statement {} after that command to get a space
+% I did not want to add another package to this already very heavy prelude
+% but you can include the package "xspace" and change the macro to
+% \newcommand{\nthroot}{$n^{\text{\tiny th}}$-root\xspace}
+% some say that xspace produces more problems than it solves, vid.:
+% https://tex.stackexchange.com/questions/86565/drawbacks-of-xspace
+% where you'll find out that its own creator does not recommend it.
+\newcommand{\nthroot}{$n^{\text{\tiny th}}$-root}
+
+\newcommand{\RaiseNum}[2]{\raisebox{#1}{$\scriptstyle #2$}}
+
+
+%\theoremsymbol{\ensuremath{\Box}}
+\theoremstyle{plain} % is said to be the default
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+
+\theoremstyle{definition}
+\newtheorem{defn}{Definition}[section]
+\newtheorem{conj}{Conjecture}[section]
+\newtheorem{exmp}{Example}[section]
+
+\theoremstyle{remark}
+\newtheorem*{rem}{Remark}
+\newtheorem*{note}{Note}
+\newtheorem{case}{Case}
+
+
+\theoremstyle{definition}
+\newtheorem{claim}{Claim}[thm]
+\newtheorem{claimproof}{Proof}[claim]
+
+\newcommand*{\QED}{\null\nobreak\hfill\ensuremath{\blacksquare}}
+
+% to get the notes a counter (lacks internationalization)
+%\newcounter{notice}
+%\newenvironment{notice}{
+%\stepcounter{notice}
+%\par\bigskip\noindent{\bfseries Note \arabic{notice}}
+%\par\medskip}{\par\medskip}
+
+% shamelessly stolen from https://tex.stackexchange.com/a/94466
+% still lacks internationalization
+\global\mdfdefinestyle{notice}{%
+linecolor=gray,linewidth=1pt,%
+leftmargin=1cm,rightmargin=1cm,
+}
+\newenvironment{fnotice}[1]{%
+\mdfsetup{%
+frametitle={\colorbox{white}{\,#1\,}},
+%frametitle={\tikz\node[fill=white,rectangle,inner sep=0pt,outer sep=0pt]{#1};},
+frametitleaboveskip=-\ht\strutbox,
+%frametitleaboveskip=-0.5\ht\strutbox,
+frametitlealignment=\raggedright
+}%
+\begin{mdframed}[style=notice]
+}{\end{mdframed}}
+
+\definecolor{lightgray}{rgb}{.9,.9,.9}
+\definecolor{darkgray}{rgb}{.4,.4,.4}
+\definecolor{purple}{rgb}{0.65, 0.12, 0.82}
+
+\lstdefinestyle{code}{
+   extendedchars=true,
+   basicstyle=\footnotesize\ttfamily,
+   showstringspaces=false,
+   showspaces=false,
+   tabsize=2,
+   breaklines=true,
+   showtabs=false,
+   xleftmargin=.2\textwidth, xrightmargin=.2\textwidth,
+   frame=lines
+%   texcl= true
+}
+
+\lstdefinestyle{widercode}{
+   extendedchars=true,
+   basicstyle=\footnotesize\ttfamily,
+   showstringspaces=false,
+   showspaces=false,
+   tabsize=2,
+   breaklines=true,
+   showtabs=false,
+   xleftmargin=.05\textwidth, xrightmargin=.05\textwidth,
+   frame=lines
+}
+%% linenumbers
+\lstset{
+  numbers=left,
+  stepnumber=1,    
+  firstnumber=1,
+  numberfirstline=true
+}
+
+\lstnewenvironment{pblisting}[1]
+  {%
+    \lstset{style=widercode,#1}%
+    \mdframed[style=note]%
+  }
+  {%
+    \endmdframed
+  }
+% to get subsubsection numbered, too
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+
+% Boxes with the gray background
+% shamelessly stolen from https://tex.stackexchange.com/a/7545
+\usepackage{calc}
+\newlength{\DepthReference}
+\settodepth{\DepthReference}{g}
+\newlength{\HeightReference}
+\settoheight{\HeightReference}{T}
+\newlength{\Width}
+\newcommand{\newcolorbox}[2][gray!30] {%
+  \settowidth{\Width}{#2}%
+  \setlength{\fboxsep}{.9pt}%
+  \fcolorbox{black}{#1}{%
+    \raisebox{-\DepthReference} {%
+      \parbox[b][\HeightReference+\DepthReference][c]{\Width}{\centering#2}%
+    }%
+  }%
+}
+\setlength{\fboxsep}{1pt}
+%no, a framed box with grey background is just too much here
+%\newcommand*{\ttchar}[1]{\newcolorbox{\texttt{\strut#1}}}
+\newcommand*{\ttchar}[1]{\texttt{\textbf{\strut#1}}}
+\newcommand*{\smalltt}[1]{\small\texttt{#1}}
+
+\makeatletter
+% Idea shamlessly stolen from Stephan Lehmke in
+% https://tex.stackexchange.com/a/53716
+\newcommand\circled
+{%
+  \mathpalette\@circled
+}
+\newcommand\@circled[2]
+{%
+  \mathbin%
+  {%
+    \ooalign{\hidewidth$#1#2$\hidewidth\crcr$#1\bigcirc$}%
+  }%
+}
+\makeatother
+
+\sisetup{output-exponent-marker=\ensuremath{\mathrm{e}}}
+
+\usepackage{enumitem}
+\newlist{encase}{enumerate}{1}
+\setlist[encase]{label=Case \arabic*:, leftmargin=2cm}
+
+\usepackage{comment}
+% Meh. And it even needs a {} at the end. Or one of the many tricks at tex.stackexchange
+\newcommand{\libtommath}{\textsc{Lib\kern -1pt T\kern -1.2pt om\kern -0.6pt M\kern -0.6pt a\kern -0.9pt t\kern -0.4pt h}}
+
+
+
+\makeatletter
+% Draws a circle scaled to the exact height of \oplus in the current math style
+\newcommand{\oplus@circle}[1]{%
+  \sbox0{$\m@th#1\oplus$}%
+  \resizebox{!}{\ht0}{$\m@th#1\bigcirc$}%
+}
+
+% Generic builder: #1 = math atom class (\mathbin or \mathord), #2 = inner glyph, #3 = scale factor, #4 = vertical shift (fraction of \oplus height)
+\newcommand{\circled@logic}[4]{%
+  #1{\mathpalette{\circled@logic@inner{#2}{#3}{#4}}{}}%
+}
+\newcommand{\circled@logic@inner}[5]{%
+  \raisebox{.22ex}{\sbox0{$\m@th#4\oplus$}%
+  \ooalign{%
+    \oplus@circle{#4}\cr
+    \hidewidth
+    \raisebox{#3\ht0}{\scalebox{#2}{$\m@th#4#1$}}%
+    \hidewidth\cr}
+  }%
+}
+
+% Binary operators (\mathbin)
+\newcommand{\cor}{\circled@logic{\mathbin}{\vee}{0.68}{0.11}}
+\newcommand{\cand}{\circled@logic{\mathbin}{\wedge}{0.68}{0.07}}
+
+% Unary prefix operator (\mathord gives tight spacing before its operand, matching \neg)
+\newcommand{\cneg}{\circled@logic{\mathord}{\neg}{0.62}{0.14}}
+\newcommand{\cxor}{\circled@logic{\mathbin}{+}{0.68}{0.07}}
+\makeatother
+
+% Still one in the bibliography
+%\overfullrule=2cm
+
+\begin{document}
+\title{\libtommath's Algorithms:\\ Exact Division by a Machine Word}
+\author{{\texttt{git blame}}: Christoph Zurnieden\\
+  \small{\texttt{$<$czurnieden@gmx.de$>$}}}
+\date{Last change: \today}
+\maketitle
+
+%\tableofcontents
+% Courier because Computer Modern has no boldface
+\renewcommand{\ttdefault}{pcr}
+
+\section{Introduction}
+\epigraph{ Beware of bugs in the above code; I have only proved it correct, not tried it.}%
+{\textit{Donald E. Knuth}}
+\medskip
+This is a loose series with descriptions of a some code in \libtommath{} and its proofs.\\
+A moderate amount of familiarity with \libtommath{} is assumed.
+
+% check explanations in text and remove multiples
+\begin{figure}[H]
+  \begin{center}
+    \begin{tabular}{ll}
+      \toprule \multicolumn{1}{c}{\textbf{Symbol}} &                                                 %
+      \multicolumn{1}{c}{\textbf{Description}}                                                       \\
+      \midrule
+      $\mathbb{Z}$                                 & $\mathbb{Z} = \{x | x \text{ is an integer }\}$ \\
+      $\beta$                                      & The size of the limb in bits.                   \\
+      $B$                                          & $2^\beta$                                       \\
+      odd                                          & $\exists x \in \mathbb{Z}, \; x = 2n + 1$       \\
+      even                                         & $\exists x \in \mathbb{Z}, \; x = 2n$           \\
+      $a \mid b$                                   & $b \equiv 0 \pmod a$                            \\
+      $a \nmid b$                                  & $b \not\equiv 0 \pmod a$                        \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \caption{List of Symbols}
+  \label{fig:symboltable}
+\end{figure}
+
+\section{Exact Division by a Machine Word}
+
+A function to divide a big integer {\texttt{mp\_int a}} by a machine sized word {\texttt{mp\_digit
+      d}} with the condition that $d\mid a$ implementing Jebelean's method\cite{jebelean1993algorithm} to
+some extent. The main use in \libtommath{} are the word-size divisions in the interpolation part of
+Toom-Cook that are always exact.
+
+It uses three helper functions {\texttt{s\_mp\_invmod\_d}}, {\texttt{s\_mp\_ctz\_d}}, and
+  {\texttt{s\_mp\_div\_exact\_odd\_d}}. The main function itself is {\texttt{mp\_div\_exact\_d}}.
+
+\subsection{{\texttt{s\_mp\_invmod\_d}}}
+The function in listing \ref{lst:smpinvmodd} computes the multiplicative inverse
+$b^{-1} \bmod 2^\beta$, such that $bx \equiv 1 \pmod 2^\beta$.
+\newpage
+\lstset{language=c}
+\begin{pblisting}{caption={Listing of {\texttt{s\_mp\_invmod\_d.c}}},label=lst:smpinvmodd}
+  mp_digit s_mp_invmod_d(mp_digit b)
+    {
+      mp_digit x = b;
+      x = (x * (mp_digit)(2 - b * x)) & MP_MASK;
+      x = (x * (mp_digit)(2 - b * x)) & MP_MASK;
+      x = (x * (mp_digit)(2 - b * x)) & MP_MASK;
+      /* MP_xBIT with x in 31,32 */
+      #if MP_DIGIT_BIT > 16
+      x = (x * (mp_digit)(2 - b * x)) & MP_MASK;
+      #endif
+      /* MP_64BIT */
+      #if MP_DIGIT_BIT > 32
+      x = (x * (mp_digit)(2 - b * x)) & MP_MASK;
+      #endif
+      return x;
+    }
+\end{pblisting}
+
+The algorithm used is Newton-Hensel lifting\cite{hensel1904neue,hensel1908theorie}. With the very
+simple seed $x = b$ and $b$ odd we have $b^2 \equiv 1 \pmod 2^3$ and three bits as a start value.
+The iteration is $x_{n+1} = x_n(2 - bx_n) \bmod 2^\beta$ which is Newton's method to compute the
+reciprocal $1/n$ for 2-adic integers.
+
+If $bx \equiv 1 \pmod 2^m$, then $bx = 1 + e$ with $2^m \mid e$ and
+
+\begin{equation}\label{eq:errorsquared}
+  bx_{n+1} = bx(2 - bx) = (1 + e)(1 - e) = 1 - e^2
+\end{equation}
+
+The error is squared $e_{n+1} = -e_n^2$.
+
+If $2^m \mid e$, then $2^{2m} \mid e^2$. That means that every iteration doubles the number of
+correct low-order bits.
+
+% This is just fluff! I really should decrease the time I spend trying to make it look pretty.
+\begin{figure}[H]
+  \begin{center}
+    \begin{tabular}{lc}
+      \toprule \multicolumn{1}{c}{\textbf{Step}} &         %
+      \multicolumn{1}{c}{\textbf{Correct Bits after step}} \\
+      \midrule
+      0                                          & 3       \\
+      1                                          & 6       \\
+      2                                          & 12      \\
+      3                                          & 24      \\
+      4 (if $\mathtt{MP\_DIGIT\_BIT} > 16$)      & 48      \\
+      5 (if $\mathtt{MP\_DIGIT\_BIT} > 32$)      & 96      \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \caption{Bits gained per iteration}
+  \label{fig:bitsgainediter}
+\end{figure}
+
+\subsection{Proof of {\texttt{s\_mp\_invmod\_d}}}\label{ssec:proofinvmod}
+
+Assume $b$ being an odd number. Since $b$ is odd, $b^2 \equiv 1 \pmod 8$. With $b^2 = 1 + 8t$, then
+$bx_0 = b^2 \equiv 1 \pmod 2^3$, so $x_0 = b$ is correct and gives 3 correct low-order bits for the
+start value $x_0$.
+
+Suppose $bx_n \equiv 1 \pmod 2^m$ and let $e = bx_n - 1$, so $2^m \mid e$. Then:
+\begin{equation}\label{eq:iterations}
+  bx_{n+1} - 1 = bx_n(2 - bx_n) - 1 = -(bx_n - 1)^2 = -e^2
+\end{equation}
+
+Since $2^m \mid e$, we have $2^{2m} \mid e^2$, so $bx_{n+1} \equiv 1 {\pmod {2^{2m}}}$ and after
+$j$ iterations we have $3\cdot2^j$ low order bits. The code's number of updates ensures $3 \cdot
+  2^j \ge \beta$.
+
+\begin{note}
+  The use of {\texttt{MP\_MASK}} ($B - 1$) seems superfluous but is kept for readability and for the odd cases when e.g., the
+  intermediate type is wider then {\texttt{mp\_digit}}\footnote{Can happen with promotion}.
+  All operations used in the code are defined by the ring $(\mathbb{Z}_{2^\beta}, +, \cdot)$, so all operations
+  used in the code are compliant.
+
+  The code makes use of the standardized\cite{ISO_IEC_9899_2024} rules for unsigned integers,
+  especially the wrap-around, the computation modulo $B$. The cast {\texttt{(mp\_digit)}} ensures
+  this behaviour\footnote{Some compilers do behave differently, but we assume a standard compliant
+    compiler throughout. Minimum C99 \cite{iso9899:1999}.Some support for C89 \cite{iso9899:1990} by
+    doing {\texttt{make c89}}}.%
+\end{note}
+
+\subsection{{\texttt{s\_mp\_ctz\_d}}}
+
+The function in listing\ref{lst:smpctzd} computes the 2-adic valuation of the input {\texttt{v}},
+the number of trailing zeros. For example, {\texttt{v = 0b101000}} returns $3$. If {\texttt{v ==
+      0}}, the function returns the total bit width of {\texttt{mp\_digit}}.
+
+\lstset{language=c}
+\begin{pblisting}{caption={Listing of {\texttt{s\_mp\_ctz\_d.c}}},label=lst:smpctzd}
+  #if (defined _MSC_VER)
+  #include <intrin.h>
+  #endif
+  int s_mp_ctz_d(mp_digit v)
+    {
+      #if !( (defined __GNUC__)  || (defined __clang__)|| (defined __INTEL_COMPILER) )
+      int count = 0;
+      #endif
+
+      if (v == 0u) { return (sizeof(mp_digit) * CHAR_BIT); }
+
+      #if (\
+      (defined(__GNUC__) && ((__GNUC__ >= 3) || ((__GNUC__ == 3) && (__GNUC_MINOR__ >= 4))))\
+      || (defined __clang__)\
+      || (defined __INTEL_COMPILER)\
+      )
+      #ifdef MP_16BIT
+      return __builtin_ctz(v);
+      #elif (defined MP_64BIT)
+      return __builtin_ctzll(v);
+      #else
+      return __builtin_ctzl(v);
+      #endif
+
+      #elif (defined _MSC_VER)
+      #ifdef MP_64BIT
+      /*
+      MSVC accepts zero as the input, sets output to zero and
+      returns zero.
+      Zero has already been caught above, so no need for that check.
+      */
+      (void) _BitScanForward64(&count, v);
+      return count;
+      #else
+      (void) _BitScanForward(&count, v);
+      return count;
+      #endif
+
+      #else
+      while ((v & 1u) == 0) {
+          count++;
+          v >>= 1;
+        }
+      return count;
+      #endif
+    }
+\end{pblisting}
+
+The function is mostly a compiler-dispatch pattern using preprocessor directives to choose the
+fastest available intrinsic for the current compiler. With a portable fallback.
+
+% The check for a zero input in line 10, for example is necessary because the GCC/Clang/Intel intrinsics show
+% undefined behavior if fed with a zero.
+
+There are three branches:
+%\pagebreak
+\begin{encase}
+  \item  GCC/Clang/Intel: Use {\texttt{\_\_builtin\_ctz}} ({\texttt{unsigned int}})\\
+  {\texttt{\_\_builtin\_ctzll}} ({\texttt{unsigned long long}})\\ or {\texttt{\_\_builtin\_ctzl}}
+    ({\texttt{unsigned long}})\\ Undefined behavior if the input is zero
+  \item MSVC: Uses {\texttt{\_BitScanForward}} or {\texttt{\_BitScanForward64}} from {\texttt{<intrin.h>}}.
+  These return a nonzero flag on success, and the index is stored in {\texttt{count}} here. MSVC also
+  offers intrinsics using more modern hardware.
+  \item Fallback: A simple loop that shifts right until the low bit is 1
+\end{encase}
+
+\subsection{Proof of {\texttt{s\_mp\_ctz\_d}}}
+There is no proof for the intrinsics\footnote{There might be, but I found nothing}, we have to trust them,
+or use a formally verified compiler like e.g., CompCert\footnote{\url{https://github.com/AbsInt/CompCert}} although
+those intrinsics are excluded from verification in CompCert. But there is a simple proof for the fallback code:\\
+\\
+Invariant: before each iteration, the number of trailing zeros of the original {\texttt{v}} equals
+  {\texttt{count}} plus the number of trailing zeros of the current {\texttt{v}}.
+Each iteration with {\texttt{(v \& 1) == 0}} increments {\texttt{count}} and shifts {\texttt{v}}
+right by one, preserving the invariant.
+The loop terminates because {\texttt{v != 0}} (checked earlier in line 10), so at least one bit is set,
+and the loop stops at the lowest set bit and {\texttt{count}} holds the index of the lowest set bit.\QED
+
+\subsection{{\texttt{s\_mp\_div\_exact\_odd\_d}}}
+This function computes an exact division $a/d = q + 0$ with $d$ odd and $d \mid a$,
+returns an error otherwise.
+\lstset{language=c}
+\begin{pblisting}{caption={Listing of {\texttt{s\_mp\_div\_exact\_odd\_d.c}}},label=lst:smpdivexactoddd}
+  mp_err s_mp_div_exact_odd_d(const mp_int *a, mp_digit d, mp_int *q)
+    {
+      mp_err err = MP_OKAY;
+      mp_digit d_inv, al, ql;
+      mp_word carry, prod;
+      int i;
+
+      if ((err = mp_grow(q, a->used)) != MP_OKAY) { return err; } q->used = a->used; d_inv =
+      s_mp_invmod_d(d); carry = 0;
+
+      for (i = 0; i < a->used; i++) { /* Mainly for legibility, lines below are already overly long */ al
+          = a->dp[i]; if (al >= (carry & MP_MASK)) { ql = (mp_digit)((((mp_word)al - (carry & MP_MASK)) *
+              d_inv) & MP_MASK); } else { ql = (mp_digit)((((mp_word)al + ((mp_word)1 << MP_DIGIT_BIT) - (carry &
+              MP_MASK)) * d_inv) & MP_MASK); } q->dp[i] = ql; prod = ((mp_word)ql * (mp_word)d) + carry; if (prod
+            > al) { carry = (prod - al) >> MP_DIGIT_BIT; } else { carry = 0; } } if (carry != 0) { return
+          MP_VAL; }
+
+      mp_clamp(q); return MP_OKAY; }
+\end{pblisting}
+
+% Is that needed? The full code is listed above and is not very complicated!
+\subsection{Summary of {\texttt{s\_mp\_div\_exact\_odd\_d}}}
+
+The divisor {\texttt{d}} must be odd, non-zero and fit into a limb ({\texttt{mp\_digit}}). The
+caller must guarantee it. The quotient has at most as many bits as the dividend, line 8 provides
+the necessary memory. Line 12 precomputes the inverse {\texttt{d\_inv}} with $d \cdot d^{-1} \equiv
+  1 \pmod B$. Since {\texttt{d}} is odd, this inverse always exists\footnote{With $d$ odd and $B$ a
+  power of two, $\gcd(d,B) = 1$ and with $k\ge 0$: $\gcd(d^k,B) = 1$. $B$ is finite and not small so
+  we have $d^ku + Bv = 1$ by Bézout's identity. Taking that equation modulo $B$ then $Bv = 0$ and
+  $d^k u \equiv 1 \pmod B$ hence $u \pmod B $ is the multiplicative inverse of $d^k$ \QED}.
+
+See section \ref{ssec:proofinvmod} for the function {\texttt{s\_mp\_invmod}}.
+
+The foor-loop at lines 15--33:
+\begin{enumerate}
+  \item Set a temporary variable to the limb of {\texttt{a}} that is currently worked on. Not a necessity,
+        it never gets changed but increases legibility.
+  \item Compute {\texttt{ql}} such that $q_l\cdot d + c \equiv a_l \pmod B$
+  \item The two branches are there to avoid unsigned underflow adding $B$ if $a_i < c_{\mathrm{low}}$, the
+        same value mod $B$. Note: The {\texttt{if (al >= carry)}} branch can be replaced by adding $B$
+        unconditionally and masking, since {\texttt{(al + B - carry)}} is always in range. One branch less
+        for the cost of one addition. Implement if branching is more expensive than a machine word
+        addition.
+  \item Store value $q_l$ in the limb $Q_i$ of the {\texttt{mp\_int}} holding the quotient.
+  \item Compute the new carry
+\end{enumerate}
+
+The final check tests if the carry is zero. If that is not the case then $d \nmid a$ and an error
+is returned.
+
+\subsection{Proof of {\texttt{s\_mp\_div\_exact\_odd\_d}}}
+% No, that looks awful, check if something can be done here
+\begin{lem}
+  Let $a = \sum a_i B^i$ and $q = \sum q_i B^i$ and define the first carry $c_0 = 0$.
+  At each step the algorithm enforces:
+  \begin{equation}\label{eq:divexactloop}
+    q_id + c_i = a_i + c_{i+1}B
+  \end{equation}
+\end{lem}
+\medskip
+\begin{claim}\label{claim:unique}
+  $q_i$ exists and is unique.
+\end{claim}
+\begin{claimproof}
+  Since $d$ is odd, it is invertible mod $B$. From equation \ref{eq:divexactloop},
+  $q_id \equiv a_i - c_i \pmod B$, so $q_i \equiv (a_i - c_i)d^{-1} \pmod B$.
+  The code picks this residue, so equation \ref{eq:divexactloop} holds modulo $B$\QED.
+\end{claimproof}
+\medskip
+\begin{claim}
+  The carry update is exact
+\end{claim}
+\begin{claimproof}
+  The code sets $c_{i+1} = (q_id + c_i - a_i) / B$. This is an integer because the numerator
+  is divisible by $B$ by claim \ref{claim:unique}. Let $p$ stand for the variable {\texttt{prod}}
+  at line 27.
+  \begin{encase}
+    \item If $p > a_i$, then $p - a_i$ is a positive multiple of $B$, and the shift computes exactly $(p -
+      a_i)/B$
+    \item If $p \le a_i$, then $p - a_i$ lies in $(-B, 0]$ (since $a_i < B$) and is a multiple of $B$.
+    \item Last option is $0$, so $p = a_i$ and the carry is $0$, which the code also produces
+  \end{encase}
+  \QED
+\end{claimproof}
+\medskip
+\begin{claim}
+  No overflow.
+\end{claim}
+\begin{claimproof}
+  Each $q_i < B$ and $d < B$, so $q_id < B^2$. The carry satisfies $c_i < d + 1 < B$,
+  so $p$ stays well within the size of the data type {\texttt{mp\_word}} which is by
+  definition twice the size of a {\texttt{mp\_digit}} the data type of a limb. \QED
+\end{claimproof}
+\medskip
+\begin{claim}
+  The final carry decides divisibility.
+\end{claim}
+\begin{claimproof}
+  Summing equation \ref{eq:divexactloop} over all $n$ limbs gives:
+  \begin{equation}\label{eq:sumalllimbs}
+    qd - a = c_nB^n
+  \end{equation}
+  \begin{encase}
+    \item If $c_n = 0$, then $a = qd$ exactly, so $d \mid a$, and the returned $q$ is the correct quotient.
+    \item If $d \mid a$, the correct quotient $q = a/d$ has at most $n$ limbs. Since $qd \equiv a \pmod B^n$
+    and $d$ is invertible mod $B^n$, the digits computed are exactly those of $q$. Then $c_n = 0$.
+  \end{encase}
+  So the function returns {\texttt{MP\_OKAY}} if and only if $d \mid a$ and in that case the quotient is correct.
+  \QED
+\end{claimproof}
+
+\subsection{{\texttt{s\_mp\_div\_exact\_d}}}
+This function is the public frontend. It does the checks \& balances and the preparation of the divisor.
+\begin{encase}
+  \item $d = 0$:
+  Return the error {\texttt{MP\_VAL}}
+  \item $a = 0$:
+  Return zero.
+  \item $d = 2^n$:
+  Right-shift by the count of trailing zeros
+  \item $d$ is even and not a power of two:
+  Shift out the trailing zeros, then run\\ {\texttt{s\_mp\_div\_exact\_odd\_d}}
+  \item $d$ is odd:
+  Run {\texttt{s\_mp\_div\_exact\_odd\_d}} directly
+\end{encase}
+
+\lstset{language=c}
+\begin{pblisting}{caption={Listing of {\texttt{mp\_div\_exact\_d.c}}},label=lst:mpdivexactd}
+  mp_err mp_div_exact_d(const mp_int *a, mp_digit d, mp_int *q)
+    {
+      mp_err err = MP_OKAY;
+      int shift_bits = 0;
+      mp_int rem;
+
+      if (d == 0) { return MP_VAL; } if (mp_iszero(a)) { mp_zero(q); return MP_OKAY; } if ((err =
+      mp_init(&rem)) != MP_OKAY) { return err; } /* Shortcut for powers of two */ if (MP_IS_2EXPT(d)) {
+          shift_bits = s_mp_ctz_d(d); if ((err = mp_div_2d(a, shift_bits, q, &rem)) != MP_OKAY) goto LTM_ERR;
+          if (!mp_iszero(&rem)) { err = MP_VAL; } goto LTM_ERR; }
+
+      /* If even, strip the trailing zeros to make it odd */
+      if ((d & 1u) == 0) {
+          shift_bits = s_mp_ctz_d(d);
+          d >>= shift_bits;
+
+          if ((err = mp_div_2d(a, shift_bits, q, &rem)) != MP_OKAY) goto LTM_ERR; if (!mp_iszero(&rem)) { err
+              = MP_VAL; goto LTM_ERR: } err = s_mp_div_exact_odd_d(q, d, q); } else { /* d is already odd, run
+          exact division directly on 'a' */ err = s_mp_div_exact_odd_d(a, d, q); } LTM_ERR: mp_clear(&rem);
+      return err; }
+\end{pblisting}
+For the even case, write $d = 2^kd'$ with $d'$ odd. Then $a/d = (a/2^k)/d'$, so dividing in two stages is valid. \QED
+
+The right shifting can leave a remainder indicating that $d \nmid a$. So we have to check it
+because {\texttt{s\_mp\_div\_exact\_odd\_d}} only checks divisibility by $d'$, not by $d = 2^kd'$.
+Example:\\ Let $a = 7$ and $d = 6$. $d$ is even, so the shift is $s_b = 1$ and $d' = 3$; the
+function {\texttt{mp\_div\_2d(7, 1)}} returns $q = 3$; $3$ is divisible by $3$, so the function
+returns {\texttt{MP\_OKAY}} with quotient $1$ but $6 \nmid 7$.
+
+The same with the power-of-two branch. With $a = 5$ and $d = 4$ it returns $1$ without error. The
+check for a non-zero remainder avoids these errors.
+
+\nocite{st2006bignum}
+\pagebreak
+\printbibliography[heading=bibintoc]
+\end{document}
+
