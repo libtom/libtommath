@@ -1,0 +1,44 @@
+ARG BASE_IMAGE=ubuntu:22.04
+FROM ${BASE_IMAGE}
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update -qq && \
+    apt-get install -y clang clang-tools && \
+    apt-get install -y --no-install-recommends \
+      astyle          \
+      clang-11        \
+      clang-12        \
+      clang-13        \
+      clang-14        \
+      clang-15        \
+      gcc-9           \
+      gcc-10          \
+      gcc-12          \
+      gcc-multilib    \
+      libc6-dev-i386  \
+      libtool-bin     \
+      llvm            \
+      llvm-11         \
+      llvm-12         \
+      llvm-13         \
+      llvm-14         \
+      llvm-15         \
+      build-essential \
+      ca-certificates \
+      cmake \
+      curl \
+      gcc \
+      git \
+      lcov \
+      llvm \
+      make \
+      pkg-config \
+      ruby \
+      ruby-dev \
+      valgrind \
+      xz-utils && \
+    apt-get remove -y libtommath1 || true && \
+    gem install --no-document coveralls-lcov && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
