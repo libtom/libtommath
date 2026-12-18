@@ -1309,6 +1309,57 @@ LBL_ERR:
    return EXIT_FAILURE;
 }
 
+static int test_mp_div_2d(void)
+{
+   int i, shift = 0;
+   mp_int a, b, c_q, c_r, d_q, d_r;
+   DOR(mp_init_multi(&a, &b, &c_q, &c_r, &d_q, &d_r, NULL));
+
+   for (i = 1; i < 10; i++) {
+      shift = i * 10;
+      DO(mp_rand(&a, shift + 1));
+      DO(mp_div_2d(&a, shift, &c_q, &c_r));
+      DO(mp_2expt(&b, shift));
+      DO(mp_div(&a, &b, &d_q, &d_r));
+      EXPECT(mp_cmp(&c_q, &d_q) == MP_EQ);
+      EXPECT(mp_cmp(&c_r, &d_r) == MP_EQ);
+      printf("\rused = %d, shift %d", shift + 1, shift);
+   }
+
+   /* Quotient only */
+   for (i = 1; i < 10; i++) {
+      shift = i * 10;
+      DO(mp_rand(&a, shift + 1));
+      DO(mp_div_2d(&a, shift, &c_q, NULL));
+      DO(mp_2expt(&b, shift));
+      DO(mp_div(&a, &b, &d_q, NULL));
+      EXPECT(mp_cmp(&c_q, &d_q) == MP_EQ);
+      printf("\rused = %d, shift %d", shift + 1, shift);
+   }
+   /* Remainder only */
+   for (i = 1; i < 10; i++) {
+      shift = i * 10;
+      DO(mp_rand(&a, shift + 1));
+      DO(mp_div_2d(&a, shift, NULL, &c_r));
+      DO(mp_2expt(&b, shift));
+      DO(mp_div(&a, &b, NULL, &d_r));
+      EXPECT(mp_cmp(&c_r, &d_r) == MP_EQ);
+      printf("\rused = %d, shift %d", shift + 1, shift);
+   }
+
+   /* check failure modes */
+   DO(mp_rand(&a, 11));
+   EXPECT(mp_div_2d(&a, 10, NULL, NULL) == MP_VAL);
+   EXPECT(mp_div_2d(&a, -10, &c_q, &c_r) == MP_VAL);
+
+   mp_clear_multi(&a, &b, &c_q, &c_r, &d_q, &d_r, NULL);
+   return EXIT_SUCCESS;
+LBL_ERR:
+   mp_clear_multi(&a, &b, &c_q, &c_r, &d_q, &d_r, NULL);
+   return EXIT_FAILURE;
+}
+
+
 static int test_mp_dr_reduce(void)
 {
    mp_digit mp;
@@ -2605,6 +2656,7 @@ static int unit_tests(int argc, char **argv)
       T1(mp_complement, MP_COMPLEMENT),
       T1(mp_decr, MP_SUB_D),
       T2(s_mp_div_3, ONLY_PUBLIC_API, S_MP_DIV_3),
+      T1(mp_div_2d, MP_DIV_2D),
       T1(mp_dr_reduce, MP_DR_REDUCE),
       T2(mp_pack_unpack,MP_PACK, MP_UNPACK),
       T2(mp_fread_fwrite, MP_FREAD, MP_FWRITE),

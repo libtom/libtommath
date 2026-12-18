@@ -263,7 +263,9 @@
 
 #if defined(MP_DIV_2D_C)
 #   define MP_CLAMP_C
-#   define MP_COPY_C
+#   define MP_CLEAR_C
+#   define MP_EXCH_C
+#   define MP_INIT_COPY_C
 #   define MP_MOD_2D_C
 #   define MP_RSHD_C
 #endif
