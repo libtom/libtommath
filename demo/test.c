@@ -2703,7 +2703,7 @@ static int unit_tests(int argc, char **argv)
       T1(mp_invmod, MP_INVMOD),
       T1(mp_is_square, MP_IS_SQUARE),
       T1(mp_kronecker, MP_KRONECKER),
-      T1(mp_mod_aliasing, MP_MOD),
+      T2(mp_mod_aliasing, MP_MOD, MP_SUBMOD),
       T1(mp_montgomery_reduce, MP_MONTGOMERY_REDUCE),
       T1(mp_root_n, MP_ROOT_N),
       T1(mp_or, MP_OR),
