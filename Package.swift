@@ -27,9 +27,12 @@ let package = Package(
             exclude: ["demo", "doc", "etc", "logs", "mtest"],
             sources: ["."],
             publicHeadersPath: "modulemap",
-            cSettings: [
-                .unsafeFlags(["-flto=thin"])  // for Dead Code Elimination
-            ]),
+//	Apparently these flags prevent SPM from working on Linux, and prevent version
+//  extraction using SPM versions.
+//            cSettings: [
+//                .unsafeFlags(["-flto=thin"])  // for Dead Code Elimination
+//            ]
+		),
         .testTarget(name: "TommathTests",
                     dependencies: ["libtommath"],
                     path: "demo",

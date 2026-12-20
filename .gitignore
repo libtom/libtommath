@@ -19,6 +19,10 @@ coverage*/
 coverage.info
 pre_gen/*
 
+# suppress some Apple files
+.swiftpm
+.DS_Store
+
 # suppress output of build process and *nix/windows test executables
 timing
 timing.exe
