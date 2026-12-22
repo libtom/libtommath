@@ -23,6 +23,7 @@ mp_div.c
 mp_div_2.c
 mp_div_2d.c
 mp_div_d.c
+mp_div_exact_d.c
 mp_dr_is_modulus.c
 mp_dr_reduce.c
 mp_dr_setup.c
@@ -127,6 +128,7 @@ mp_xor.c
 mp_zero.c
 s_mp_add.c
 s_mp_copy_digs.c
+s_mp_ctz_d.c
 s_mp_div_3.c
 s_mp_div_recursive.c
 s_mp_div_school.c
@@ -137,6 +139,7 @@ s_mp_fp_log.c
 s_mp_fp_log_d.c
 s_mp_get_bit.c
 s_mp_invmod.c
+s_mp_invmod_d.c
 s_mp_invmod_odd.c
 s_mp_log_2expt.c
 s_mp_montgomery_reduce_comba.c

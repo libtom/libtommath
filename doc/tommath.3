@@ -160,6 +160,15 @@ Returns \fBMP_VAL\fP if \fBb = 0\fP.
 .in -1i
 
 .LP
+.BI "mp_err mp_div_exact_d(const mp_int *" a ", mp_digit " b ", mp_int *" c " ")"
+.in 1i
+Computes  \fBa / b = c \fP with \fBc\fP the quotient.
+.br
+It expects the division to be exact.
+Returns \fBMP_VAL\fP if \fBcb != a\fP.
+.in -1i
+
+.LP
 .BI "bool mp_dr_is_modulus(const mp_int *" a ")"
 .in 1i
 Returns \fBtrue\fP if the modulus \fBa\fP is of the form below that allows for a diminished radix reduction, \fBfalse\fP otherwise.
