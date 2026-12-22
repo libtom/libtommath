@@ -215,7 +215,7 @@ Returns \fBMP_VAL\fP if none of the underlying internal functions have been comp
 .in 1i
 Computes \fBa^b = c\fP. Simple binary exponentiation, no further optimizations.
 .br
-\fBb\fP must be positive.
+Returns \fBMP_VAL\fP if \fBb < 0\fP.
 .in -1i
 
 .LP

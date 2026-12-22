@@ -1360,6 +1360,42 @@ LBL_ERR:
    return EXIT_FAILURE;
 }
 
+static int test_mp_expt_n(void)
+{
+   mp_int a, c;
+   DOR(mp_init_multi(&a, &c, NULL));
+
+   mp_set_i32(&a, 2);
+   DO(mp_expt_n(&a, 0, &c));
+   EXPECT(mp_get_i32(&c) == 1);
+   DO(mp_expt_n(&a, 10, &c));
+   EXPECT(mp_get_i32(&c) == 1024);
+   mp_set_i32(&a, -3);
+   DO(mp_expt_n(&a, 3, &c));
+   EXPECT(mp_get_i32(&c) == -27);
+   DO(mp_expt_n(&a, 4, &c));
+   EXPECT(mp_get_i32(&c) == 81);
+   DO(mp_expt_n(&a, 5, &a));
+   EXPECT(mp_get_i32(&a) == -243);
+
+   /* negative exponents are rejected, for 1 and -1 too */
+   mp_set_i32(&a, 2);
+   EXPECT(mp_expt_n(&a, -1, &c) == MP_VAL);
+   EXPECT(mp_expt_n(&a, INT_MIN, &c) == MP_VAL);
+   mp_set_i32(&a, 1);
+   EXPECT(mp_expt_n(&a, -2, &c) == MP_VAL);
+   mp_set_i32(&a, -1);
+   EXPECT(mp_expt_n(&a, -2, &c) == MP_VAL);
+   mp_zero(&a);
+   EXPECT(mp_expt_n(&a, -1, &c) == MP_VAL);
+
+   mp_clear_multi(&a, &c, NULL);
+   return EXIT_SUCCESS;
+LBL_ERR:
+   mp_clear_multi(&a, &c, NULL);
+   return EXIT_FAILURE;
+}
+
 static int test_mp_lcm(void)
 {
    mp_int a, b, c;
@@ -2654,6 +2690,7 @@ static int unit_tests(int argc, char **argv)
       T1(mp_decr, MP_SUB_D),
       T2(s_mp_div_3, ONLY_PUBLIC_API, S_MP_DIV_3),
       T1(mp_dr_reduce, MP_DR_REDUCE),
+      T1(mp_expt_n, MP_EXPT_N),
       T2(mp_pack_unpack,MP_PACK, MP_UNPACK),
       T2(mp_fread_fwrite, MP_FREAD, MP_FWRITE),
       T1(mp_get_u32, MP_GET_I32),
