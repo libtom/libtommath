@@ -1360,6 +1360,54 @@ LBL_ERR:
    return EXIT_FAILURE;
 }
 
+static int test_mp_lcm(void)
+{
+   mp_int a, b, c;
+   DOR(mp_init_multi(&a, &b, &c, NULL));
+
+   /* the least common multiple of zero and anything is zero */
+   mp_zero(&a);
+   mp_zero(&b);
+   mp_set_i32(&c, 7);
+   DO(mp_lcm(&a, &b, &c));
+   EXPECT(mp_iszero(&c));
+
+   mp_set_i32(&b, -5);
+   mp_set_i32(&c, 7);
+   DO(mp_lcm(&a, &b, &c));
+   EXPECT(mp_iszero(&c));
+   mp_set_i32(&c, 7);
+   DO(mp_lcm(&b, &a, &c));
+   EXPECT(mp_iszero(&c));
+
+   /* the result is positive */
+   mp_set_i32(&a, 4);
+   mp_set_i32(&b, 6);
+   DO(mp_lcm(&a, &b, &c));
+   EXPECT(mp_get_i32(&c) == 12);
+   mp_set_i32(&a, -4);
+   DO(mp_lcm(&a, &b, &c));
+   EXPECT(mp_get_i32(&c) == 12);
+   mp_set_i32(&b, -6);
+   DO(mp_lcm(&a, &b, &c));
+   EXPECT(mp_get_i32(&c) == 12);
+
+   /* the result may be one of the operands */
+   DO(mp_lcm(&a, &b, &a));
+   EXPECT(mp_get_i32(&a) == 12);
+   mp_zero(&b);
+   DO(mp_lcm(&a, &b, &a));
+   EXPECT(mp_iszero(&a));
+   DO(mp_lcm(&b, &b, &b));
+   EXPECT(mp_iszero(&b));
+
+   mp_clear_multi(&a, &b, &c, NULL);
+   return EXIT_SUCCESS;
+LBL_ERR:
+   mp_clear_multi(&a, &b, &c, NULL);
+   return EXIT_FAILURE;
+}
+
 static int test_mp_reduce_2k_l(void)
 {
 #   if LTM_DEMO_TEST_REDUCE_2K_L
@@ -2611,6 +2659,7 @@ static int unit_tests(int argc, char **argv)
       T1(mp_get_u32, MP_GET_I32),
       T1(mp_get_u64, MP_GET_I64),
       T1(mp_get_ul, MP_GET_L),
+      T1(mp_lcm, MP_LCM),
       T1(mp_log_n, MP_LOG_N),
       T1(mp_log, MP_LOG),
       T1(mp_incr, MP_ADD_D),

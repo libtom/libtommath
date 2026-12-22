@@ -485,6 +485,7 @@
 #   define MP_GCD_C
 #   define MP_INIT_MULTI_C
 #   define MP_MUL_C
+#   define MP_ZERO_C
 #endif
 
 #if defined(MP_LOG_C)
