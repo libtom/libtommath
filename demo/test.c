@@ -1360,6 +1360,90 @@ LBL_ERR:
    return EXIT_FAILURE;
 }
 
+static int test_mp_expt_n(void)
+{
+   mp_int a, c;
+   DOR(mp_init_multi(&a, &c, NULL));
+
+   mp_set_i32(&a, 2);
+   DO(mp_expt_n(&a, 0, &c));
+   EXPECT(mp_get_i32(&c) == 1);
+   DO(mp_expt_n(&a, 10, &c));
+   EXPECT(mp_get_i32(&c) == 1024);
+   mp_set_i32(&a, -3);
+   DO(mp_expt_n(&a, 3, &c));
+   EXPECT(mp_get_i32(&c) == -27);
+   DO(mp_expt_n(&a, 4, &c));
+   EXPECT(mp_get_i32(&c) == 81);
+   DO(mp_expt_n(&a, 5, &a));
+   EXPECT(mp_get_i32(&a) == -243);
+
+   /* negative exponents are rejected, for 1 and -1 too */
+   mp_set_i32(&a, 2);
+   EXPECT(mp_expt_n(&a, -1, &c) == MP_VAL);
+   EXPECT(mp_expt_n(&a, INT_MIN, &c) == MP_VAL);
+   mp_set_i32(&a, 1);
+   EXPECT(mp_expt_n(&a, -2, &c) == MP_VAL);
+   mp_set_i32(&a, -1);
+   EXPECT(mp_expt_n(&a, -2, &c) == MP_VAL);
+   mp_zero(&a);
+   EXPECT(mp_expt_n(&a, -1, &c) == MP_VAL);
+
+   mp_clear_multi(&a, &c, NULL);
+   return EXIT_SUCCESS;
+LBL_ERR:
+   mp_clear_multi(&a, &c, NULL);
+   return EXIT_FAILURE;
+}
+
+static int test_mp_lcm(void)
+{
+   mp_int a, b, c;
+   DOR(mp_init_multi(&a, &b, &c, NULL));
+
+   /* the least common multiple of zero and anything is zero */
+   mp_zero(&a);
+   mp_zero(&b);
+   mp_set_i32(&c, 7);
+   DO(mp_lcm(&a, &b, &c));
+   EXPECT(mp_iszero(&c));
+
+   mp_set_i32(&b, -5);
+   mp_set_i32(&c, 7);
+   DO(mp_lcm(&a, &b, &c));
+   EXPECT(mp_iszero(&c));
+   mp_set_i32(&c, 7);
+   DO(mp_lcm(&b, &a, &c));
+   EXPECT(mp_iszero(&c));
+
+   /* the result is positive */
+   mp_set_i32(&a, 4);
+   mp_set_i32(&b, 6);
+   DO(mp_lcm(&a, &b, &c));
+   EXPECT(mp_get_i32(&c) == 12);
+   mp_set_i32(&a, -4);
+   DO(mp_lcm(&a, &b, &c));
+   EXPECT(mp_get_i32(&c) == 12);
+   mp_set_i32(&b, -6);
+   DO(mp_lcm(&a, &b, &c));
+   EXPECT(mp_get_i32(&c) == 12);
+
+   /* the result may be one of the operands */
+   DO(mp_lcm(&a, &b, &a));
+   EXPECT(mp_get_i32(&a) == 12);
+   mp_zero(&b);
+   DO(mp_lcm(&a, &b, &a));
+   EXPECT(mp_iszero(&a));
+   DO(mp_lcm(&b, &b, &b));
+   EXPECT(mp_iszero(&b));
+
+   mp_clear_multi(&a, &b, &c, NULL);
+   return EXIT_SUCCESS;
+LBL_ERR:
+   mp_clear_multi(&a, &b, &c, NULL);
+   return EXIT_FAILURE;
+}
+
 static int test_mp_reduce_2k_l(void)
 {
 #   if LTM_DEMO_TEST_REDUCE_2K_L
@@ -2606,11 +2690,13 @@ static int unit_tests(int argc, char **argv)
       T1(mp_decr, MP_SUB_D),
       T2(s_mp_div_3, ONLY_PUBLIC_API, S_MP_DIV_3),
       T1(mp_dr_reduce, MP_DR_REDUCE),
+      T1(mp_expt_n, MP_EXPT_N),
       T2(mp_pack_unpack,MP_PACK, MP_UNPACK),
       T2(mp_fread_fwrite, MP_FREAD, MP_FWRITE),
       T1(mp_get_u32, MP_GET_I32),
       T1(mp_get_u64, MP_GET_I64),
       T1(mp_get_ul, MP_GET_L),
+      T1(mp_lcm, MP_LCM),
       T1(mp_log_n, MP_LOG_N),
       T1(mp_log, MP_LOG),
       T1(mp_incr, MP_ADD_D),

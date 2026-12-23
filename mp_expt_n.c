@@ -9,6 +9,10 @@ mp_err mp_expt_n(const mp_int *a, int b, mp_int *c)
    mp_err err;
    mp_int  g;
 
+   if (b < 0) {
+      return MP_VAL;
+   }
+
    if ((err = mp_init_copy(&g, a)) != MP_OKAY) {
       return err;
    }

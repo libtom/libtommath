@@ -19,6 +19,12 @@ mp_err mp_lcm(const mp_int *a, const mp_int *b, mp_int *c)
       goto LBL_T;
    }
 
+   /* the GCD is zero only if both inputs are, and then the LCM is zero too */
+   if (mp_iszero(&t1)) {
+      mp_zero(c);
+      goto LBL_T;
+   }
+
    /* divide the smallest by the GCD */
    if (mp_cmp_mag(a, b) == MP_LT) {
       /* store quotient in t2 such that t2 * b is the LCM */
