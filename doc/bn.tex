@@ -1946,9 +1946,10 @@ mp_err mp_sqrmod(const mp_int *a, const mp_int *b, const mp_int *c, mp_int *d);
 \section{Single Digit Exponentiation}
 \index{mp\_expt\_n}
 \begin{alltt}
-mp_err mp_expt_n(const mp_int *a, int b, int *c)
+mp_err mp_expt_n(const mp_int *a, int b, mp_int *c)
 \end{alltt}
-This function computes $c = a^b$.
+This function computes $c = a^b$. The exponent $b$ must not be negative: the function returns
+\texttt{MP\_VAL} for every $b < 0$, even if $a = \pm 1$ and the result would be an integer.
 
 \section{Modular Exponentiation}
 \index{mp\_exptmod}
