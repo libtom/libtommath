@@ -1954,6 +1954,15 @@ static int test_mp_root_n(void)
    DO(mp_root_n(&a, 49, &c));
    EXPECT(mp_cmp_d(&c, 1) == MP_EQ);
 
+   /* the result keeps the sign of the input for odd roots, in place too */
+   mp_set_i32(&a, -8);
+   DO(mp_root_n(&a, 3, &c));
+   EXPECT(mp_get_i32(&c) == -2);
+   DO(mp_root_n(&a, 3, &a));
+   EXPECT(mp_get_i32(&a) == -2);
+   DO(mp_root_n(&a, 3, &a)); /* root is one, early exit */
+   EXPECT(mp_get_i32(&a) == -1);
+
    mp_clear_multi(&a, &c, &r, NULL);
    return EXIT_SUCCESS;
 LBL_ERR:
