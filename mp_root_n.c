@@ -16,6 +16,7 @@ mp_err mp_root_n(const mp_int *a, int b, mp_int *c)
 {
    mp_int t1, t2, t3, a_;
    int    ilog2;
+   mp_sign sign = a->sign;   /* a and c may be the same mp_int */
    mp_err err;
 
 
@@ -61,7 +62,7 @@ mp_err mp_root_n(const mp_int *a, int b, mp_int *c)
    */
    if (b > INT_MAX/2) {
       mp_set(c, 1uL);
-      c->sign = a->sign;
+      c->sign = sign;
       err = MP_OKAY;
       goto LBL_ERR;
    }
@@ -69,14 +70,14 @@ mp_err mp_root_n(const mp_int *a, int b, mp_int *c)
    /* "b" is smaller than INT_MAX, we can cast safely */
    if (ilog2 < b) {
       mp_set(c, 1uL);
-      c->sign = a->sign;
+      c->sign = sign;
       err = MP_OKAY;
       goto LBL_ERR;
    }
    ilog2 =  ilog2 / b;
    if (ilog2 == 0) {
       mp_set(c, 1uL);
-      c->sign = a->sign;
+      c->sign = sign;
       err = MP_OKAY;
       goto LBL_ERR;
    }
@@ -149,7 +150,7 @@ LBL_SET:
    mp_exch(&t1, c);
 
    /* set the sign of the result */
-   c->sign = a->sign;
+   c->sign = sign;
 
 LBL_ERR:
    mp_clear_multi(&t1, &t2, &t3, NULL);
